@@ -136,6 +136,23 @@
   --sidebar-ring: var(--ring);
 }
 
+/* Fundos das campanhas; textos e categorias conservam seus próprios tokens. */
+[data-campaign="setembro"] {
+  --ink: oklch(0.35 0.068 85);
+  --ink-2: oklch(0.41 0.075 85);
+  --gradient-ink: linear-gradient(135deg, var(--ink), var(--ink-2));
+}
+[data-campaign="outubro"] {
+  --ink: oklch(0.34 0.105 355);
+  --ink-2: oklch(0.4 0.125 355);
+  --gradient-ink: linear-gradient(135deg, var(--ink), var(--ink-2));
+}
+[data-campaign="novembro"] {
+  --ink: oklch(0.32 0.1 250);
+  --ink-2: oklch(0.4 0.13 250);
+  --gradient-ink: linear-gradient(135deg, var(--ink), var(--ink-2));
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -154,7 +171,7 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 }
 
@@ -201,4 +218,9 @@
 
 @utility animate-rise {
   animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-rise { animation: none; }
 }

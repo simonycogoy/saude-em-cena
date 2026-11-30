@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { HEALTH_AREAS } from "@/lib/health-areas";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -95,16 +97,27 @@ const NEWS: { date: string; tag: string; tone: Tone; icon: LucideIcon; title: st
 ];
 
 function Index() {
+  const [campaign, setCampaign] = useState("institucional");
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col" data-campaign={campaign}>
       <SiteHeader />
 
       <main className="flex-1">
+        <div className="border-b border-border bg-card">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-5 py-3 lg:px-8">
+            <label htmlFor="campaign" className="text-sm font-semibold">Tema da campanha</label>
+            <select id="campaign" value={campaign} onChange={(event) => setCampaign(event.target.value)} className="h-10 max-w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <option value="institucional">Identidade institucional</option>
+              <option value="setembro">Setembro amarelo</option>
+              <option value="outubro">Outubro rosa</option>
+              <option value="novembro">Novembro azul</option>
+            </select>
+            {campaign !== "institucional" && <span className="text-sm font-semibold text-muted-foreground" role="status">{campaign === "setembro" ? "Valorização da vida" : campaign === "outubro" ? "Conscientização sobre o câncer de mama" : "Saúde do homem"}</span>}
+          </div>
+        </div>
         {/* HERO */}
         <section className="relative overflow-hidden bg-gradient-ink text-ink-foreground">
           <div className="absolute inset-0 bg-grid-ink [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" />
-          <div className="absolute -left-24 top-1/2 size-96 rounded-full bg-teal/25 blur-3xl" />
-          <div className="absolute right-0 top-8 hidden size-[26rem] rounded-full bg-amber/15 blur-3xl lg:block" />
 
           <div className="relative mx-auto grid max-w-7xl items-stretch gap-10 px-5 pb-0 pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:px-8 lg:pt-24">
             <div className="animate-rise pb-16 lg:pb-24">
@@ -113,7 +126,7 @@ function Index() {
                 Itaqui · Rio Grande do Sul
               </span>
               <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
-                Saúde pública <span className="text-teal">mais perto</span> de você.
+                Portal de Saúde <span className="text-teal">de Itaqui</span>
               </h1>
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-muted">
                 Serviços, unidades e informações de saúde da cidade reunidos em um só lugar.
@@ -166,6 +179,8 @@ function Index() {
               </div>
             </figure>
           </div>
+
+
         </section>
 
         {/* Prateleira de destaques: barra única que apoia a foto e emenda o topo na página */}
@@ -221,6 +236,23 @@ function Index() {
                 </Link>
               );
             })}
+          </div>
+          <div className="mt-14 border-t border-border pt-10">
+            <p className="eyebrow text-coral">Áreas de cuidado</p>
+            <h2 className="mt-2 text-2xl font-bold">Saúde em todas as fases da vida</h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {HEALTH_AREAS.map((area) => {
+                const t = TONE[area.tone];
+                return (
+                  <Link key={area.id} to="/informacoes" search={{ area: area.id }} className="group flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift">
+                    <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${t.soft} ${t.text}`}><area.icon className="size-6" /></span>
+                    <h3 className="mt-4 text-base font-bold">{area.title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{area.description}</p>
+                    <span className={`mt-4 inline-flex items-center gap-2 text-sm font-semibold ${t.text}`}>Ver protocolos <ArrowRight className="size-4" /></span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </section>
 
