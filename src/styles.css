@@ -59,6 +59,11 @@
   --color-sky-soft: var(--sky-soft);
   --color-surface: var(--surface);
 
+  /* Laços das campanhas do mês */
+  --color-campaign-setembro: var(--campaign-setembro);
+  --color-campaign-outubro: var(--campaign-outubro);
+  --color-campaign-novembro: var(--campaign-novembro);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -93,6 +98,11 @@
   --amber-foreground: oklch(0.264 0.068 255.3);
   --sky: oklch(0.6 0.17 258.3);
   --sky-soft: oklch(0.953 0.021 261.8);
+
+  /* Cores dos laços: amarelo, rosa e azul das campanhas */
+  --campaign-setembro: oklch(0.824 0.149 85);
+  --campaign-outubro: oklch(0.66 0.18 355);
+  --campaign-novembro: oklch(0.6 0.16 250);
 
   --background: oklch(0.985 0.003 120);
   --surface: oklch(0.965 0.006 240);

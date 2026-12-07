@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HEALTH_AREAS } from "@/lib/health-areas";
+import { CAMPAIGNS, DEFAULT_CAMPAIGN, findCampaign, type CampaignId } from "@/lib/campaigns";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -103,6 +104,8 @@ function Index() {
   const [areasOpen, setAreasOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [campaign, setCampaign] = useState<CampaignId>(DEFAULT_CAMPAIGN);
+  const activeCampaign = findCampaign(campaign);
   useEffect(() => {
     setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
@@ -159,6 +162,29 @@ function Index() {
                   </button>
                 ))}
               </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span className="text-ink-muted">Tema da campanha:</span>
+                {CAMPAIGNS.map((c) => {
+                  const selected = c.id === activeCampaign.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setCampaign(c.id);
+                        setSlide(1);
+                        setPlaying(false);
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ring-1 transition-colors ${selected ? "bg-ink-foreground text-ink ring-ink-foreground" : "text-ink-foreground ring-ink-foreground/20 hover:bg-ink-foreground/10"}`}
+                    >
+                      <span className={`size-2.5 rounded-full ${c.swatch}`} />
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Foto do teatro: base apoiada na borda da seção, topo dissolvendo no fundo */}
@@ -180,17 +206,17 @@ function Index() {
                     Theatro Prezewodowski
                   </figcaption>
                 </div>
-                <div data-campaign="outubro" className={`absolute inset-0 grid place-items-center bg-gradient-ink p-8 text-center transition-opacity duration-700 ${slide === 1 ? "opacity-100" : "opacity-0"}`} aria-hidden={slide !== 1}>
+                <div data-campaign={activeCampaign.id} className={`absolute inset-0 grid place-items-center bg-gradient-ink p-8 text-center transition-opacity duration-700 ${slide === 1 ? "opacity-100" : "opacity-0"}`} aria-hidden={slide !== 1}>
                   <div className="absolute inset-0 bg-grid-ink opacity-40" />
                   <div className="relative">
                     <Ribbon className="mx-auto size-20 text-ink-foreground" strokeWidth={1.5} />
                     <p className="eyebrow mt-6 text-ink-foreground/80">Campanha do mês</p>
-                    <p className="mt-2 font-display text-5xl font-extrabold text-ink-foreground">Outubro Rosa</p>
-                    <p className="mt-3 text-ink-foreground/85">Conscientização sobre o câncer de mama</p>
+                    <p className="mt-2 font-display text-5xl font-extrabold text-ink-foreground">{activeCampaign.label}</p>
+                    <p className="mt-3 text-ink-foreground/85">{activeCampaign.description}</p>
                   </div>
                 </div>
                 <div className="absolute bottom-16 left-4 flex items-center gap-2 lg:left-8">
-                  {["Theatro Prezewodowski", "Outubro Rosa"].map((label, i) => (
+                  {["Theatro Prezewodowski", activeCampaign.label].map((label, i) => (
                     <button key={label} type="button" aria-label={`Mostrar ${label}`} aria-current={slide === i} onClick={() => { setSlide(i); setPlaying(false); }} className={`h-2.5 rounded-full transition-all ${slide === i ? "w-8 bg-ink-foreground" : "w-2.5 bg-ink-foreground/50"}`} />
                   ))}
                   <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pausar imagens" : "Reproduzir imagens"} className="ml-1 grid size-8 place-items-center rounded-full bg-ink/60 text-ink-foreground ring-1 ring-ink-foreground/30 backdrop-blur-sm">
