@@ -33,4 +33,4 @@ use the editor.
 - Shared site chrome (header, footer, logo, nav list) lives in `src/components/site/`; pages compose it themselves so the login page can use a full-screen split layout without the header.
 - Highlight colors come from tone tokens (teal/coral/amber/sky/ink + `-soft`) in `src/styles.css`; never hardcode color classes so the palette can change in one place.
 - Care-area definitions live in a browser-safe shared catalog; the information page selects an area through validated search parameters so quick links open the matching content.
-- Monthly campaign previews override only institutional background tokens within the home page; keep highlight and text tokens independent to preserve legibility and category recognition.
+- The monthly campaign theme appears as a hero slide (scoped data-campaign wrapper) alternating with the theater photo; it never recolors the rest of the page, to keep legibility and category colors.

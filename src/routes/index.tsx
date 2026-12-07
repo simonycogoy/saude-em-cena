@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HEALTH_AREAS } from "@/lib/health-areas";
 import {
   ArrowRight,
@@ -12,6 +12,10 @@ import {
   MapPin,
   Megaphone,
   Newspaper,
+  ChevronDown,
+  Pause,
+  Play,
+  Ribbon,
   Pill,
   Search,
   Stethoscope,
@@ -56,7 +60,6 @@ const TONE: Record<Tone, { soft: string; solid: string; text: string; bar: strin
 
 const QUICK: { to: string; title: string; desc: string; icon: LucideIcon; tone: Tone }[] = [
   { to: "/unidades", title: "Unidades de Saúde", desc: "Endereços, horários e serviços", icon: MapPin, tone: "teal" },
-  { to: "/informacoes", title: "Informações sobre doenças", desc: "Prevenção e cuidados", icon: Stethoscope, tone: "coral" },
   { to: "/documentacao", title: "Documentação", desc: "Formulários e normas", icon: FileText, tone: "amber" },
   { to: "/noticias", title: "Notícias", desc: "Campanhas e avisos", icon: Newspaper, tone: "sky" },
   { to: "/links", title: "Links Úteis", desc: "Canais oficiais", icon: Link2, tone: "ink" },
@@ -97,24 +100,22 @@ const NEWS: { date: string; tag: string; tone: Tone; icon: LucideIcon; title: st
 ];
 
 function Index() {
-  const [campaign, setCampaign] = useState("institucional");
+  const [areasOpen, setAreasOpen] = useState(false);
+  const [slide, setSlide] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setSlide((i) => (i + 1) % 2), 6000);
+    return () => clearInterval(id);
+  }, [playing]);
   return (
-    <div className="flex min-h-screen flex-col" data-campaign={campaign}>
+    <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
       <main className="flex-1">
-        <div className="border-b border-border bg-card">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-5 py-3 lg:px-8">
-            <label htmlFor="campaign" className="text-sm font-semibold">Tema da campanha</label>
-            <select id="campaign" value={campaign} onChange={(event) => setCampaign(event.target.value)} className="h-10 max-w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <option value="institucional">Identidade institucional</option>
-              <option value="setembro">Setembro amarelo</option>
-              <option value="outubro">Outubro rosa</option>
-              <option value="novembro">Novembro azul</option>
-            </select>
-            {campaign !== "institucional" && <span className="text-sm font-semibold text-muted-foreground" role="status">{campaign === "setembro" ? "Valorização da vida" : campaign === "outubro" ? "Conscientização sobre o câncer de mama" : "Saúde do homem"}</span>}
-          </div>
-        </div>
         {/* HERO */}
         <section className="relative overflow-hidden bg-gradient-ink text-ink-foreground">
           <div className="absolute inset-0 bg-grid-ink [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" />
@@ -163,19 +164,39 @@ function Index() {
             {/* Foto do teatro: base apoiada na borda da seção, topo dissolvendo no fundo */}
             <figure className="relative m-0 animate-rise [animation-delay:150ms] lg:mr-[min(0px,calc(38rem-50vw))]">
               <div className="relative aspect-[4/3] overflow-hidden rounded-t-[2rem] shadow-lift ring-1 ring-ink-foreground/15 lg:aspect-auto lg:h-full">
-                <img
-                  src={theaterAsset.url}
-                  alt="Fachada do Theatro Prezewodowski, em Itaqui"
-                  width={1920}
-                  height={1280}
-                  className="absolute inset-0 size-full object-cover object-[center_26%]"
-                />
-                <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-ink via-ink/55 to-transparent" />
-                <div className="absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
-                <figcaption className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-ink/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-foreground/90 ring-1 ring-ink-foreground/20 backdrop-blur-sm lg:right-6 lg:top-6">
-                  <Landmark className="size-3.5 text-amber" />
-                  Theatro Prezewodowski
-                </figcaption>
+                <div className={`absolute inset-0 transition-opacity duration-700 ${slide === 0 ? "opacity-100" : "opacity-0"}`} aria-hidden={slide !== 0}>
+                  <img
+                    src={theaterAsset.url}
+                    alt="Fachada do Theatro Prezewodowski, em Itaqui"
+                    width={1920}
+                    height={1280}
+                    fetchPriority="high"
+                    className="absolute inset-0 size-full object-cover object-[center_26%]"
+                  />
+                  <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-ink via-ink/55 to-transparent" />
+                  <div className="absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
+                  <figcaption className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-ink/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-foreground/90 ring-1 ring-ink-foreground/20 backdrop-blur-sm lg:right-6 lg:top-6">
+                    <Landmark className="size-3.5 text-amber" />
+                    Theatro Prezewodowski
+                  </figcaption>
+                </div>
+                <div data-campaign="outubro" className={`absolute inset-0 grid place-items-center bg-gradient-ink p-8 text-center transition-opacity duration-700 ${slide === 1 ? "opacity-100" : "opacity-0"}`} aria-hidden={slide !== 1}>
+                  <div className="absolute inset-0 bg-grid-ink opacity-40" />
+                  <div className="relative">
+                    <Ribbon className="mx-auto size-20 text-ink-foreground" strokeWidth={1.5} />
+                    <p className="eyebrow mt-6 text-ink-foreground/80">Campanha do mês</p>
+                    <p className="mt-2 font-display text-5xl font-extrabold text-ink-foreground">Outubro Rosa</p>
+                    <p className="mt-3 text-ink-foreground/85">Conscientização sobre o câncer de mama</p>
+                  </div>
+                </div>
+                <div className="absolute bottom-16 left-4 flex items-center gap-2 lg:left-8">
+                  {["Theatro Prezewodowski", "Outubro Rosa"].map((label, i) => (
+                    <button key={label} type="button" aria-label={`Mostrar ${label}`} aria-current={slide === i} onClick={() => { setSlide(i); setPlaying(false); }} className={`h-2.5 rounded-full transition-all ${slide === i ? "w-8 bg-ink-foreground" : "w-2.5 bg-ink-foreground/50"}`} />
+                  ))}
+                  <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pausar imagens" : "Reproduzir imagens"} className="ml-1 grid size-8 place-items-center rounded-full bg-ink/60 text-ink-foreground ring-1 ring-ink-foreground/30 backdrop-blur-sm">
+                    {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+                  </button>
+                </div>
               </div>
             </figure>
           </div>
@@ -215,7 +236,7 @@ function Index() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {QUICK.map((q) => {
               const t = TONE[q.tone];
               return (
@@ -237,22 +258,32 @@ function Index() {
               );
             })}
           </div>
-          <div className="mt-14 border-t border-border pt-10">
-            <p className="eyebrow text-coral">Áreas de cuidado</p>
-            <h2 className="mt-2 text-2xl font-bold">Saúde em todas as fases da vida</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {HEALTH_AREAS.map((area) => {
-                const t = TONE[area.tone];
-                return (
-                  <Link key={area.id} to="/informacoes" search={{ area: area.id }} className="group flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift">
-                    <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${t.soft} ${t.text}`}><area.icon className="size-6" /></span>
-                    <h3 className="mt-4 text-base font-bold">{area.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{area.description}</p>
-                    <span className={`mt-4 inline-flex items-center gap-2 text-sm font-semibold ${t.text}`}>Ver protocolos <ArrowRight className="size-4" /></span>
-                  </Link>
-                );
-              })}
-            </div>
+          <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+            <button type="button" onClick={() => setAreasOpen((o) => !o)} aria-expanded={areasOpen} aria-controls="areas-cuidado" className="flex w-full items-center gap-5 p-6 text-left transition-colors hover:bg-muted/50">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-coral-soft text-coral"><Stethoscope className="size-7" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="eyebrow block text-coral">Informações de saúde</span>
+                <span className="mt-1 block text-lg font-bold">Doenças, prevenção e áreas de cuidado</span>
+                <span className="mt-1 block text-sm text-muted-foreground">Saúde da mulher, pré-natal, nutrição, vacinação e outras áreas de cuidado</span>
+              </span>
+              <ChevronDown className={`size-6 shrink-0 text-muted-foreground transition-transform ${areasOpen ? "rotate-180" : ""}`} />
+            </button>
+            {areasOpen && (
+              <div id="areas-cuidado" className="grid gap-3 border-t border-border p-6 sm:grid-cols-2 lg:grid-cols-4">
+                {HEALTH_AREAS.map((area) => {
+                  const t = TONE[area.tone];
+                  return (
+                    <Link key={area.id} to="/informacoes" search={{ area: area.id }} className="group flex min-w-0 items-center gap-3 rounded-xl border border-border p-3 transition-shadow hover:shadow-lift">
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${t.soft} ${t.text}`}><area.icon className="size-5" /></span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold">{area.title}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{area.description}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 
