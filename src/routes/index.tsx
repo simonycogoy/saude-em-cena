@@ -12,7 +12,6 @@ import {
   Link2,
   MapPin,
   Megaphone,
-  Newspaper,
   ChevronDown,
   Pause,
   Play,
@@ -62,7 +61,6 @@ const TONE: Record<Tone, { soft: string; solid: string; text: string; bar: strin
 const QUICK: { to: string; title: string; desc: string; icon: LucideIcon; tone: Tone }[] = [
   { to: "/unidades", title: "Unidades de Saúde", desc: "Endereços, horários e serviços", icon: MapPin, tone: "teal" },
   { to: "/documentacao", title: "Documentação", desc: "Formulários e normas", icon: FileText, tone: "amber" },
-  { to: "/noticias", title: "Notícias", desc: "Campanhas e avisos", icon: Newspaper, tone: "sky" },
   { to: "/links", title: "Links Úteis", desc: "Canais oficiais", icon: Link2, tone: "ink" },
 ];
 
@@ -262,7 +260,7 @@ function Index() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {QUICK.map((q) => {
               const t = TONE[q.tone];
               return (
